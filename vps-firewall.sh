@@ -83,6 +83,17 @@ verify() {
 install() {
   local script_path
   script_path="$(readlink -f "$0")"
+  # systemd no cita ExecStart de forma literal: espacios, % (specifiers)
+  # o saltos de linea romperian la unidad o inyectarian directivas,
+  # y un script escribible por no-root ejecuta como root en cada boot.
+  if [[ ! "$script_path" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+    echo "ERROR: ruta del script con caracteres no seguros para ExecStart ('$script_path'). Copialo a /root/ primero." >&2
+    exit 1
+  fi
+  if [ "$(stat -c %U "$script_path")" != "root" ] || [ $(( $(stat -c %a "$script_path") & 022 )) -ne 0 ]; then
+    echo "ERROR: '$script_path' debe ser de root y no escribible por grupo/otros (la unidad lo ejecuta como root en cada boot)." >&2
+    exit 1
+  fi
   cat > "$UNIT_PATH" <<EOF
 [Unit]
 Description=vps-firewall egress rules for labot10 containers
