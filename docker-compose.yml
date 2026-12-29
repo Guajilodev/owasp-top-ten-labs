@@ -74,7 +74,13 @@ services:
 networks:
   backend:
     internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
   frontend:
+    ipam:
+      config:
+        - subnet: 172.28.1.0/24
 
 volumes:
   mysql_data:
