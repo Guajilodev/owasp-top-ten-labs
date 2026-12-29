@@ -1,5 +1,14 @@
 <?php
 $message = $_GET['message'] ?? '';
+
+// Mantenimiento: esta pagina es publica; borrar los archivos subidos con
+// mas de una hora evita que el laboratorio quede saturado por subidas
+// masivas desde la demo abierta.
+foreach (glob('file_uploads/*') as $stale) {
+    if (is_file($stale) && @filemtime($stale) < time() - 3600) {
+        @unlink($stale);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">

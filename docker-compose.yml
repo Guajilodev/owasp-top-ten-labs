@@ -47,11 +47,15 @@ services:
     volumes:
       # Webroot solo lectura: un webshell no puede reescribir el codigo del repo.
       # Overlays rw solo donde el material del lab necesita escribir:
-      # uploads del A05, su dir de destino, y el log del A09.
+      # uploads del A05 y el log del A09.
       - ./src:/var/www/html:ro
       - ./src/a05_security_misconfiguration/uploads:/var/www/html/a05_security_misconfiguration/uploads
-      - ./src/a05_security_misconfiguration/file_uploads:/var/www/html/a05_security_misconfiguration/file_uploads
       - ./src/a09_logging_failures:/var/www/html/a09_logging_failures
+    tmpfs:
+      # Destino de los uploads en RAM con tope duro: nadie puede llenar el
+      # disco del VPS subiendo archivos desde internet. Se vacia al reiniciar
+      # el container (no contiene material del lab).
+      - /var/www/html/a05_security_misconfiguration/file_uploads:rw,size=64m,uid=33,gid=33,mode=0770
     environment:
       DB_HOST: db
       DB_NAME: ${DB_NAME}
