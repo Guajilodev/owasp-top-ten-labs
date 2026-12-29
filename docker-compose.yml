@@ -31,7 +31,9 @@ services:
           cpus: '0.5'
           pids: 100
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASSWORD}"]
+      # healthcheck.sh (script oficial de la imagen) lee las credenciales del
+      # entorno: sin password en argv (visible antes via ps / docker inspect)
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -43,7 +45,13 @@ services:
     ports:
       - "127.0.0.1:8081:80"
     volumes:
-      - ./src:/var/www/html
+      # Webroot solo lectura: un webshell no puede reescribir el codigo del repo.
+      # Overlays rw solo donde el material del lab necesita escribir:
+      # uploads del A05, su dir de destino, y el log del A09.
+      - ./src:/var/www/html:ro
+      - ./src/a05_security_misconfiguration/uploads:/var/www/html/a05_security_misconfiguration/uploads
+      - ./src/a05_security_misconfiguration/file_uploads:/var/www/html/a05_security_misconfiguration/file_uploads
+      - ./src/a09_logging_failures:/var/www/html/a09_logging_failures
     environment:
       DB_HOST: db
       DB_NAME: ${DB_NAME}
