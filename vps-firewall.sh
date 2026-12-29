@@ -90,7 +90,9 @@ install() {
     echo "ERROR: ruta del script con caracteres no seguros para ExecStart ('$script_path'). Copialo a /root/ primero." >&2
     exit 1
   fi
-  if [ "$(stat -c %U "$script_path")" != "root" ] || [ $(( $(stat -c %a "$script_path") & 022 )) -ne 0 ]; then
+  local perms
+  perms=$(( 8#$(stat -c %a "$script_path") ))
+  if [ "$(stat -c %U "$script_path")" != "root" ] || [ $(( perms & 8#22 )) -ne 0 ]; then
     echo "ERROR: '$script_path' debe ser de root y no escribible por grupo/otros (la unidad lo ejecuta como root en cada boot)." >&2
     exit 1
   fi
