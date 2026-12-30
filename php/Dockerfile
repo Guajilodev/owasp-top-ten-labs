@@ -1,5 +1,5 @@
-# 8.2: base actual del lab.
-FROM php:8.2-apache
+# 8.3: 8.2 entra en EOL de seguridad en dic-2026; el codigo del lab es compatible.
+FROM php:8.3-apache
 
 # Containment (nivel imagen, no .htaccess, que un webshell puede
 # sobrescribir): lab-security.conf desactiva PHP en los directorios

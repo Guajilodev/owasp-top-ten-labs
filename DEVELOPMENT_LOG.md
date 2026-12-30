@@ -8,7 +8,7 @@ Crear un laboratorio práctico y deliberadamente vulnerable basado en el OWASP T
 
 ## 🛠️ Stack Tecnológico
 
-* **Backend:** PHP 8.2 (Puro)
+* **Backend:** PHP 8.3 (Puro)
 * **Base de Datos:** MySQL 8.0
 * **Contenerización:** Docker Compose
 * **Frontend:** HTML5, Bootstrap 5
