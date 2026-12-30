@@ -110,6 +110,12 @@ Notas:
 - En un clon nuevo, `src/a05_security_misconfiguration/uploads/` **ya no necesita** `chown www-data:www-data`: es material de demo de solo lectura. El único path del host que el contenedor debe escribir es `src/a09_logging_failures/log.txt`, y `vps-permissions.sh` se encarga de él.
 - `vps-permissions.sh` es idempotente: se puede re-ejecutar tras cada `git pull`.
 
+## CI/CD
+
+- **Integración continua:** en cada push (cualquier rama) y en cada pull request a `master`, GitHub Actions valida la sintaxis de los scripts del repositorio (`bash -n`) y el `docker-compose.yml` (`docker compose config -q`), construye el stack en un runner efímero con un `.env` de prueba generado al vuelo y ejecuta la suite de smoke de contención (`scripts/smoke-test.sh`): marcador del índice, alta en el log de A09, listado de `uploads/`, un `x.pht` subido que se sirve como texto sin ejecutarse y ausencia de `test_db_connection.php`.
+- **Despliegue:** al fusionar en `master`, el flujo de deploy abre una conexión SSH a ovhGuaji con un usuario `deployer` restringido (clave dedicada, forced command sin pty ni forwarding). El forced command ejecuta `scripts/deploy-vps.sh` como root desde el checkout de producción: actualiza `master`, re-aplica y verifica `vps-permissions.sh`, verifica `vps-firewall.sh`, reconstruye el stack con `docker compose up -d --build` y vuelve a ejecutar la suite de smoke.
+- **Rollback:** si el smoke falla tras el despliegue, el VPS revierte automáticamente al commit anterior (`git reset --hard`), reconstruye el stack con ese estado y notifica el fallo.
+
 ## Licencia
 
 Este proyecto se distribuye bajo la licencia [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](LICENSE). El uso comercial está prohibido y la distribución pública de versiones modificadas requiere autorización previa, conforme a los términos del archivo de licencia.

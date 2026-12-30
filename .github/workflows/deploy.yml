@@ -1,0 +1,30 @@
+# Deploy: on merge to master, open the SSH connection that triggers the
+# deployer forced command on ovhGuaji. The remote side runs
+# `sudo bash scripts/deploy-vps.sh` from the production checkout; this
+# workflow never ships code or secrets itself.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to ovhGuaji via SSH forced command
+        timeout-minutes: 10
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          keyfile="$(mktemp)"
+          chmod 600 "$keyfile"
+          printf '%s\n' "$SSH_KEY" > "$keyfile"
+          trap 'rm -f "$keyfile"' EXIT
+          # Nonzero remote exit (e.g. smoke failure after rollback) fails the step.
+          ssh -o StrictHostKeyChecking=accept-new -i "$keyfile" -T "$SSH_USER@$SSH_HOST"

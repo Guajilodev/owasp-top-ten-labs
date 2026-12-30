@@ -115,3 +115,7 @@ Crear un laboratorio práctico y deliberadamente vulnerable basado en el OWASP T
 * **[ ] A10: Server-Side Request Forgery (SSRF)**
 
 ---
+
+### Fase 3: CI/CD (Completada)
+
+* **[✅] Pipeline CI/CD con GitHub Actions:** CI en cada push/PR (sintaxis de scripts, `docker compose config -q`, build + suite de smoke de contención contra un stack efímero con variables de BD de prueba generadas al vuelo). Deploy automático a ovhGuaji al fusionar en `master` (SSH con forced command del usuario `deployer`); `scripts/deploy-vps.sh` corre como root en el VPS y, si el smoke post-deploy falla, revierte al commit anterior. Suite de smoke reutilizable: `scripts/smoke-test.sh <base-url>`.

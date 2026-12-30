@@ -1,0 +1,54 @@
+# CI: build the lab stack on an ephemeral runner and prove the
+# containment guarantees hold before a merge can reach master.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Shell syntax check
+        run: |
+          shopt -s nullglob
+          for f in *.sh scripts/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Generate dummy .env
+        # Stays in the runner workspace only; never committed or deployed.
+        run: |
+          {
+            echo "DB_NAME=owasp_labs"
+            echo "DB_USER=labuser"
+            echo "DB_PASSWORD=cidummy123"
+            echo "DB_ROOT_PASSWORD=cidummyroot123"
+          } > .env
+
+      - name: Prepare runtime log file
+        # Container uid 33 (www-data) must be able to append to log.txt
+        # through the rw single-file bind.
+        run: |
+          touch src/a09_logging_failures/log.txt
+          sudo chown 33:33 src/a09_logging_failures/log.txt
+
+      - name: Build and start stack
+        run: |
+          docker compose build web
+          docker compose up -d --wait
+
+      - name: Run containment smoke suite
+        run: bash scripts/smoke-test.sh http://127.0.0.1:8081
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v
