@@ -18,6 +18,10 @@ compose() {
     docker compose -f "$REPO/docker-compose.yml" --project-directory "$REPO" "$@"
 }
 
+# The forced command starts in the deployer's home; the containment
+# scripts walk the tree with relative paths, so anchor here first.
+cd "$REPO"
+
 PREV_COMMIT=$(git -C "$REPO" rev-parse HEAD)
 git -C "$REPO" fetch origin master
 git -C "$REPO" checkout -q -B master origin/master
