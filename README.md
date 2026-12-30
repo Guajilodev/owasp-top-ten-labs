@@ -9,10 +9,12 @@ Plataforma educativa para comprender y practicar vulnerabilidades web del **OWAS
 
 ## Inicio rápido
 
-1. Crea tu archivo de configuración local:
+1. Crea tu archivo de configuración local y el log de runtime (no versionado;
+   debe existir como archivo para el bind de `docker-compose.yml`):
 
    ```bash
    cp .env.example .env
+   touch src/a09_logging_failures/log.txt
    ```
 
 2. Revisa y reemplaza los valores de ejemplo en `.env`.
@@ -36,7 +38,7 @@ docker compose down
 | Área | Contenido |
 | --- | --- |
 | Estándar | Las diez categorías de OWASP Top 10 (2021) |
-| Aplicación | PHP 8.2 con Apache |
+| Aplicación | PHP 8.3 con Apache |
 | Base de datos | MariaDB 10.11 |
 | Ejecución | Servicios definidos con Docker Compose |
 | Acceso local | La aplicación se publica en `127.0.0.1:8081` |
@@ -83,6 +85,30 @@ No publiques el archivo `.env` ni reutilices sus credenciales fuera de este ento
 ## Límites de seguridad
 
 Los controles de Docker buscan reducir la exposición del entorno: la aplicación se enlaza solo a `127.0.0.1`, la red de base de datos es interna y los contenedores tienen restricciones de privilegios. Estos controles **no convierten los laboratorios en software seguro para producción**; las vulnerabilidades son parte intencional del material didáctico.
+
+## Despliegue en el VPS (ovhGuaji)
+
+Tras clonar el repositorio en el VPS y crear el `.env` (se maneja por su ruta; nunca se lee ni se imprime su contenido):
+
+```bash
+# 1. Permisos del checkout: sin setgid ni group-write en todo el repo,
+#    .env root:root 0600, y solo log.txt escribible por el contenedor (uid 33).
+./vps-permissions.sh apply
+./vps-permissions.sh verify
+
+# 2. Firewall de egress (contenedores aislados del host y redes internas).
+./vps-firewall.sh apply
+./vps-firewall.sh verify
+./vps-firewall.sh install
+
+# 3. Levantar el stack.
+docker compose up -d --build
+```
+
+Notas:
+
+- En un clon nuevo, `src/a05_security_misconfiguration/uploads/` **ya no necesita** `chown www-data:www-data`: es material de demo de solo lectura. El único path del host que el contenedor debe escribir es `src/a09_logging_failures/log.txt`, y `vps-permissions.sh` se encarga de él.
+- `vps-permissions.sh` es idempotente: se puede re-ejecutar tras cada `git pull`.
 
 ## Licencia
 
