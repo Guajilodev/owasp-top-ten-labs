@@ -1,4 +1,11 @@
+# 8.2: base actual del lab.
 FROM php:8.2-apache
+
+# Containment (nivel imagen, no .htaccess, que un webshell puede
+# sobrescribir): lab-security.conf desactiva PHP en los directorios
+# escribibles con php_admin_flag, que no se puede sobreescribir desde .htaccess.
+COPY lab-security.conf /etc/apache2/conf-available/lab-security.conf
+RUN a2enconf lab-security
 
 RUN docker-php-ext-install pdo_mysql
 

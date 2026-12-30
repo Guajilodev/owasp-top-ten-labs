@@ -45,12 +45,13 @@ services:
     ports:
       - "127.0.0.1:8081:80"
     volumes:
-      # Webroot solo lectura: un webshell no puede reescribir el codigo del repo.
-      # Overlays rw solo donde el material del lab necesita escribir:
-      # uploads del A05 y el log del A09.
+      # Webroot solo lectura: un webshell no puede reescribir el codigo
+      # del repo ni sobrevivir a un docker compose down/up.
+      # Solo log.txt (A09) es escribible en el FS del host (bind de
+      # archivo rw); los uploads del A05 van al tmpfs file_uploads/,
+      # uploads/ es material de demo de solo lectura.
       - ./src:/var/www/html:ro
-      - ./src/a05_security_misconfiguration/uploads:/var/www/html/a05_security_misconfiguration/uploads
-      - ./src/a09_logging_failures:/var/www/html/a09_logging_failures
+      - ./src/a09_logging_failures/log.txt:/var/www/html/a09_logging_failures/log.txt
     tmpfs:
       # Destino de los uploads en RAM con tope duro: nadie puede llenar el
       # disco del VPS subiendo archivos desde internet. Se vacia al reiniciar
